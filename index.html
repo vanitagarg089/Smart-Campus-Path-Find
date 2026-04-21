@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Campus Path Finder — AI Algorithms Visualizer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<div class="app">
+
+  <!-- Header -->
+  <header class="header">
+    <div class="header-brand">
+      <div class="brand-icon">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+          <circle cx="14" cy="14" r="13" stroke="#3b82f6" stroke-width="1.5"/>
+          <circle cx="6"  cy="10" r="3"  fill="#3b82f6"/>
+          <circle cx="22" cy="10" r="3"  fill="#a855f7"/>
+          <circle cx="14" cy="22" r="3"  fill="#22c55e"/>
+          <circle cx="14" cy="6"  r="3"  fill="#f59e0b"/>
+          <line x1="9"  y1="10" x2="19" y2="10" stroke="#94a3b8" stroke-width="1.2"/>
+          <line x1="6"  y1="13" x2="12" y2="19" stroke="#94a3b8" stroke-width="1.2"/>
+          <line x1="22" y1="13" x2="16" y2="19" stroke="#94a3b8" stroke-width="1.2"/>
+          <line x1="14" y1="9"  x2="14" y2="19" stroke="#94a3b8" stroke-width="1.2"/>
+        </svg>
+      </div>
+      <div>
+        <h1 class="brand-title">Smart Campus Path Finder</h1>
+        <p class="brand-sub">AI Algorithms Visualizer</p>
+      </div>
+    </div>
+    <div class="header-stats">
+      <div class="stat-chip">
+        <span class="stat-dot dot-blue"></span>
+        <span id="statsNodes">0</span> buildings
+      </div>
+      <div class="stat-chip">
+        <span class="stat-dot dot-slate"></span>
+        <span id="statsEdges">0</span> paths
+      </div>
+    </div>
+  </header>
+
+  <!-- Workspace -->
+  <div class="workspace">
+
+    <!-- ── Left Sidebar ──────────────────────────────────────────────── -->
+    <aside class="sidebar sidebar-left">
+
+      <!-- Add Building -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-icon">🏛</span>
+          <h3>Add Building</h3>
+        </div>
+        <div class="field-group">
+          <input id="nodeNameInput" type="text" placeholder="e.g. Science Block" autocomplete="off" maxlength="28" />
+          <button id="addNodeBtn" class="btn btn-primary">+ Add</button>
+        </div>
+        <p class="hint">Drag nodes on canvas to reposition.</p>
+      </div>
+
+      <!-- Connect Buildings -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-icon">🔗</span>
+          <h3>Connect Buildings</h3>
+        </div>
+        <div class="field-col">
+          <div class="field-row">
+            <label class="field-label">From</label>
+            <select id="fromSelect"><option value="">Select building…</option></select>
+          </div>
+          <div class="field-row">
+            <label class="field-label">To</label>
+            <select id="toSelect"><option value="">Select building…</option></select>
+          </div>
+          <div class="field-row">
+            <label class="field-label">Distance (m)</label>
+            <input id="distanceInput" type="number" min="1" placeholder="e.g. 150" autocomplete="off" />
+          </div>
+          <button id="connectBtn" class="btn btn-secondary">↔ Connect</button>
+        </div>
+      </div>
+
+      <!-- Presets -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-icon">🗺️</span>
+          <h3>Presets</h3>
+        </div>
+        <div class="field-col">
+          <button id="loadDefaultBtn" class="btn btn-ghost preset-btn">
+            <span class="preset-badge">1</span>
+            <span>Campus (8 nodes)</span>
+          </button>
+
+          <div class="preset-sep"><span>or generate random</span></div>
+
+          <div class="field-row">
+            <label class="field-label">Nodes</label>
+            <input
+              id="complexNodeCount"
+              type="number"
+              min="4"
+              max="40000"
+              value="40"
+              placeholder="4 – 40,000"
+            />
+          </div>
+          <button id="loadComplexBtn" class="btn btn-ghost preset-btn">
+            <span class="preset-badge preset-badge-2">2</span>
+            <span>Complex Graph</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-icon">⚙️</span>
+          <h3>Actions</h3>
+        </div>
+        <div class="btn-stack">
+          <button id="resetVisualBtn" class="btn btn-ghost">↺ Reset Visual</button>
+          <button id="clearCanvasBtn" class="btn btn-danger">✕ Clear Canvas</button>
+        </div>
+      </div>
+
+      <!-- Legend -->
+      <div class="card legend-card">
+        <div class="card-header">
+          <span class="card-icon">🎨</span>
+          <h3>Legend</h3>
+        </div>
+        <div class="legend-list">
+          <div class="legend-item"><span class="leg-dot leg-start"></span> Start node</div>
+          <div class="legend-item"><span class="leg-dot leg-end"></span> End node</div>
+          <div class="legend-item"><span class="leg-dot leg-visited"></span> Visited node</div>
+          <div class="legend-item"><span class="leg-dot leg-path"></span> Optimal path</div>
+          <div class="legend-item"><span class="leg-dot leg-normal"></span> Unvisited node</div>
+        </div>
+      </div>
+
+    </aside>
+
+    <!-- ── Canvas Area ────────────────────────────────────────────────── -->
+    <main class="canvas-area">
+      <div class="canvas-card">
+        <div class="canvas-topbar">
+          <span class="canvas-label">Graph Canvas</span>
+          <div class="zoom-controls">
+            <button id="zoomInBtn"  class="zoom-btn" title="Zoom In">+</button>
+            <button id="zoomFitBtn" class="zoom-btn zoom-fit" title="Fit to View">⊡</button>
+            <button id="zoomOutBtn" class="zoom-btn" title="Zoom Out">−</button>
+          </div>
+          <span class="canvas-hint-text">Scroll to zoom · Drag canvas to pan · Drag nodes to move</span>
+        </div>
+        <div class="canvas-wrap">
+          <canvas id="graphCanvas"></canvas>
+        </div>
+      </div>
+    </main>
+
+    <!-- ── Right Sidebar ──────────────────────────────────────────────── -->
+    <aside class="sidebar sidebar-right">
+
+      <!-- Algorithm selector -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-icon">🧠</span>
+          <h3>Algorithm</h3>
+        </div>
+        <div class="field-col">
+          <div class="field-row">
+            <label class="field-label">Method</label>
+            <select id="algorithmSelect">
+              <option value="bfs">BFS — Breadth-First Search</option>
+              <option value="dfs">DFS — Depth-First Search</option>
+              <option value="bestfirst">Best First Search (Greedy)</option>
+              <option value="astar" selected>A* Search</option>
+            </select>
+          </div>
+          <div id="algoInfo" class="algo-info"></div>
+        </div>
+      </div>
+
+      <!-- Run -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-icon">🚀</span>
+          <h3>Pathfinding</h3>
+        </div>
+        <div class="field-col">
+          <div class="field-row">
+            <label class="field-label">Start</label>
+            <select id="startSelect"><option value="">Select building…</option></select>
+          </div>
+          <div class="field-row">
+            <label class="field-label">Destination</label>
+            <select id="endSelect"><option value="">Select building…</option></select>
+          </div>
+          <div class="speed-row">
+            <label class="field-label">Speed: <span id="speedLabel">Normal</span></label>
+            <input id="speedRange" type="range" min="80" max="600" value="300" step="10" />
+          </div>
+          <button id="runBtn" class="btn btn-run">▶ Run Algorithm</button>
+        </div>
+      </div>
+
+      <!-- Results -->
+      <div class="card results-card">
+        <div class="card-header">
+          <span class="card-icon">📊</span>
+          <h3>Results</h3>
+        </div>
+        <div id="resultsContent"></div>
+      </div>
+
+    </aside>
+
+  </div><!-- /workspace -->
+</div><!-- /app -->
+
+<!-- Toast -->
+<div id="toast" class="toast"></div>
+
+<!-- Scripts -->
+<script src="graph.js"></script>
+<script src="algorithms/bfs.js"></script>
+<script src="algorithms/dfs.js"></script>
+<script src="algorithms/bestfirst.js"></script>
+<script src="algorithms/astar.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
